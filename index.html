@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f6f7f4" />
+    <title>Kirana — Store management</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+
+<section id="auth-screen" class="auth-screen" hidden>
+  <div class="auth-card">
+    <div class="brand-mark">k<span>.</span></div>
+    <h1>Welcome to Kirana</h1>
+    <p>Sign in to manage your store.</p>
+
+    <form id="phone-form">
+      <label for="login-phone">Mobile number</label>
+      <input
+        id="login-phone"
+        type="tel"
+        placeholder="+91 9876543210"
+        autocomplete="tel"
+        required
+      />
+      <button type="submit" id="send-otp-btn">Send OTP</button>
+    </form>
+
+    <form id="otp-form" hidden>
+      <label for="login-otp">Enter verification code</label>
+      <input
+        id="login-otp"
+        type="text"
+        inputmode="numeric"
+        maxlength="6"
+        placeholder="6-digit OTP"
+        autocomplete="one-time-code"
+        required
+      />
+      <button type="submit" id="verify-otp-btn">Verify OTP</button>
+      <button type="button" id="change-number-btn">Change number</button>
+    </form>
+
+    <div id="recaptcha-container"></div>
+    <p id="auth-message" role="status"></p>
+  </div>
+</section>
+
+    <div class="app-shell" hidden>
+      <aside class="sidebar" id="sidebar">
+        <a class="brand" href="#" aria-label="Kirana home">
+          <span class="brand-mark">k<span>.</span></span>
+          <span class="brand-copy"><strong>kirana</strong><small>STORE MANAGER</small></span>
+        </a>
+        <button class="store-switch" id="store-settings" type="button" aria-label="Set up store details"><span class="store-avatar" id="store-avatar">+</span><span class="store-name"><strong id="store-name">Set up your store</strong><small id="store-subtitle">Store details not set</small></span><span class="switch-chevron">⌄</span></button>
+        <div class="nav-label">WORKSPACE</div>
+        <nav id="main-nav" aria-label="Main navigation">
+          <button class="nav-item active" data-page="dashboard"><span class="nav-icon">⌂</span>Overview</button>
+          <button class="nav-item" data-page="billing"><span class="nav-icon">▤</span>Billing<span class="nav-badge">POS</span></button>
+          <button class="nav-item" data-page="products"><span class="nav-icon">▦</span><span data-translation-key="Product list">Products</span></button>
+          <button class="nav-item" data-page="stock"><span class="nav-icon">↗</span>Stock management</button>
+          <button class="nav-item" data-page="customers"><span class="nav-icon">♙</span>Customers &amp; udhar</button>
+          <button class="nav-item" data-page="reports"><span class="nav-icon">▥</span>Sales reports</button>
+        </nav>
+        <div class="sidebar-bottom">
+          <div class="help-card"><span class="help-icon">✦</span><strong>Your store, in control.</strong><p>Keep track of every sale, stock update and customer credit.</p></div>
+          <button class="profile-button" id="profile-settings" type="button" aria-label="Edit store details"><span class="profile-avatar" id="owner-avatar">—</span><span><strong id="owner-name">Owner name not set</strong><small>Store profile</small></span><span class="profile-menu">···</span></button>
+          <button class="nav-item" id="logout-btn" type="button" onclick="kiranaLogout()">Log out</button>
+        </div>
+      </aside>
+      <main class="main-content">
+        <header class="topbar">
+          <button class="mobile-menu" id="mobile-menu" aria-label="Open navigation">☰</button>
+          <div class="breadcrumb"><span>Workspace</span><b>/</b><strong id="breadcrumb-current">Overview</strong></div>
+          <div class="topbar-actions"><span class="today-label" id="today-label"></span><select class="select-control language-select" id="language-select" aria-label="Language"><option value="en">English</option><option value="mr">मराठी</option></select><button class="icon-button" id="quick-help" title="About this app">?</button><button class="top-avatar" id="top-avatar" aria-label="Edit store details">—</button></div>
+        </header>
+        <div class="page-wrap" id="page-content"></div>
+      </main>
+    </div>
+    <div id="modal-root"></div>
+    <div id="toast-root" aria-live="polite"></div>
+    <script src="app.js"></script>
+    <script type="module" src="./auth.js"></script>
+  </body>
+</html>

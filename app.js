@@ -838,7 +838,7 @@ function cartQty(id, delta) {
 function checkout() {
   if(!billCart.length)return;
   const customerId=currentBillCustomer;
-  const customer=state.customers.find(item=>item.id===customerId);
+  let customer=state.customers.find(item=>item.id===customerId);
   const subtotal=billCart.reduce((sum,line)=>sum+line.price*line.qty,0);
   const discount=Math.min(Math.max(0,Number(billDiscount)||0),subtotal);
   const total=subtotal-discount;
@@ -848,15 +848,17 @@ function checkout() {
   }
   const savedPhone=String(customer?.phone||"").trim();
   const hasValidPhone=/^[+()\d\s-]{7,18}$/.test(savedPhone);
-  openModal("Complete sale",`<div class="detail-kpis"><div class="detail-kpi"><small>Customer</small><strong>${esc(customer?.name||"Walk-in customer")}</strong></div><div class="detail-kpi"><small>Total payable</small><strong>${money(total)}</strong></div></div>
-    <div class="field"><label for="checkout-payment">Payment method</label><select class="form-control" id="checkout-payment" name="payment"><option value="cash">Cash</option><option value="online">Online</option><option value="udhar" ${customer?"":"disabled"}>Udhar</option></select></div>
-    ${customer?`<div class="notice" id="credit-details" hidden><div class="detail-kpis" style="margin:0"><div class="detail-kpi"><small>Current credit</small><strong id="credit-current"></strong></div><div class="detail-kpi"><small>This bill</small><strong>${money(total)}</strong></div><div class="detail-kpi"><small>Credit after this bill</small><strong id="credit-after"></strong></div></div></div>
-      <div class="notice" id="credit-phone-summary" hidden><span>Customer mobile</span>: <strong>${esc(savedPhone)}</strong></div>
-      <div class="field" id="credit-phone-field" hidden><label for="credit-phone">Mobile number <span class="text-red">*</span></label><input class="form-control" id="credit-phone" name="creditPhone" type="tel" inputmode="tel" value="${esc(hasValidPhone?"":savedPhone)}" placeholder="10-digit mobile number" /></div>`:`<p class="muted" style="font-size:10px">Choose a customer before recording udhar.</p>`}`,data=>{
+  openModal("Complete sale",`<div class="detail-kpis"><div class="detail-kpi"><small>Customer</small><strong id="checkout-customer-name">${esc(customer?.name||"Walk-in customer")}</strong></div><div class="detail-kpi"><small>Total payable</small><strong>${money(total)}</strong></div></div>
+    ${!customer&&state.customers.length?`<div class="field"><label for="checkout-customer">Customer for udhar</label><select class="form-control" id="checkout-customer" name="customerId"><option value="">Select a saved customer</option>${state.customers.map(item=>`<option value="${esc(item.id)}">${esc(item.name)}</option>`).join("")}</select></div>`:""}
+    <div class="field"><label for="checkout-payment">Payment method</label><select class="form-control" id="checkout-payment" name="payment"><option value="cash">Cash</option><option value="online">Online</option><option value="udhar" ${customer||state.customers.length?"":"disabled"}>Udhar</option></select></div>
+    ${customer||state.customers.length?`<div class="notice" id="credit-details" hidden><div class="detail-kpis" style="margin:0"><div class="detail-kpi"><small>Current credit</small><strong id="credit-current"></strong></div><div class="detail-kpi"><small>This bill</small><strong>${money(total)}</strong></div><div class="detail-kpi"><small>Credit after this bill</small><strong id="credit-after"></strong></div></div></div>
+      <div class="notice" id="credit-phone-summary" hidden><span>Customer mobile</span>: <strong id="credit-phone-number"></strong></div>
+      <div class="field" id="credit-phone-field" hidden><label for="credit-phone">Mobile number <span class="text-red">*</span></label><input class="form-control" id="credit-phone" name="creditPhone" type="tel" inputmode="tel" value="${esc(hasValidPhone?"":savedPhone)}" placeholder="10-digit mobile number" /></div>`:`<p class="muted" style="font-size:10px">Add a saved customer before recording udhar.</p>`}`,data=>{
     const paymentMethod=String(data.get("payment")||"cash");
     const credit=paymentMethod==="udhar";
+    if(!customer&&credit)customer=state.customers.find(item=>item.id===data.get("customerId"));
     if(credit&&!customer)return "Choose a customer before recording udhar.";
-    const creditPhone=String(data.get("creditPhone")||savedPhone).trim();
+    const creditPhone=String(data.get("creditPhone")||customer?.phone||"").trim();
     if(credit&&!/^[+()\d\s-]{7,18}$/.test(creditPhone))return "A valid mobile number is required to record an udhar bill.";
     const bill={id:`K-${Date.now().toString().slice(-7)}`,customerId:customer?.id||"",items:billCart.map(line=>({...line})),subtotal,discount,total,date:isoToday,createdAt:new Date().toISOString(),credit,paymentMethod};
     for(const item of bill.items){const product=state.products.find(entry=>entry.id===item.productId);if(!product||product.stock<item.qty){toast(`${item.name} no longer has enough stock.`);return "Stock changed. Please review the bill and try again.";}}
@@ -867,23 +869,30 @@ function checkout() {
     return null;
   },"Complete sale");
   const paymentSelect=document.getElementById("checkout-payment");
-  if(paymentSelect&&customer){
+  if(paymentSelect&&(customer||state.customers.length)){
+    const customerSelect=document.getElementById("checkout-customer");
     const creditDetails=document.getElementById("credit-details");
     const phoneSummary=document.getElementById("credit-phone-summary");
     const phoneField=document.getElementById("credit-phone-field");
     const phoneInput=document.getElementById("credit-phone");
-    const hasPhone=/^[+()\d\s-]{7,18}$/.test(savedPhone);
+    const phoneNumber=document.getElementById("credit-phone-number");
     const updateCreditDetails=()=>{
       const isCredit=paymentSelect.value==="udhar";
-      const currentCredit=Number(customer.balance)||0;
+      if(customerSelect)customer=state.customers.find(item=>item.id===customerSelect.value);
+      document.getElementById("checkout-customer-name").textContent=customer?.name||"Walk-in customer";
+      const currentCredit=Number(customer?.balance)||0;
+      const customerPhone=String(customer?.phone||"").trim();
+      const hasPhone=/^[+()\d\s-]{7,18}$/.test(customerPhone);
       creditDetails.hidden=!isCredit;
       document.getElementById("credit-current").textContent=money(currentCredit);
       document.getElementById("credit-after").textContent=money(currentCredit+total);
       phoneSummary.hidden=!isCredit||!hasPhone;
+      phoneNumber.textContent=customerPhone;
       phoneField.hidden=!isCredit||hasPhone;
-      phoneInput.required=isCredit&&!hasPhone;
+      phoneInput.required=isCredit&&!!customer&&!hasPhone;
     };
     paymentSelect.addEventListener("change",updateCreditDetails);
+    customerSelect?.addEventListener("change",updateCreditDetails);
     updateCreditDetails();
   }
 }

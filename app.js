@@ -54,7 +54,7 @@ const marathi = {
   "View all →": "सर्व पहा →",
   "Out of stock": "साठा संपला",
   "left": "शिल्लक",
-  "All products are well stocked ✨": "सर्व सामानाचा साठा पुरेसा आहे ✨",
+  "All products are well stocked": "सर्व सामानाचा साठा पुरेसा आहे",
   "Recent bills": "अलीकडील बिले",
   "Your latest transactions": "तुमचे अलीकडील व्यवहार",
   "View reports →": "अहवाल पहा →",
@@ -578,7 +578,7 @@ function renderDashboard() {
     </section>
     <section class="content-grid">
       <article class="panel"><div class="panel-header"><div><h2>Sales overview</h2><p>Your sales over the last 7 days</p></div><span class="legend"><i class="legend-dot"></i>Sales</span></div><div class="panel-body">${dashboardChart()}</div></article>
-      <article class="panel"><div class="panel-header"><div><h2>Stock alerts</h2><p>Products running low or out</p></div><button class="button ghost small" data-page="stock">View all →</button></div><div class="panel-body"><div class="stock-list">${lowStock.length ? lowStock.map(product => `<div class="stock-row"><span class="product-thumb">${productIcon(product.category)}</span><span class="stock-product"><strong>${esc(product.name)}</strong><small>${esc(product.category || "Uncategorised")}</small></span><span class="stock-count ${product.stock === 0 ? "out" : ""}">${product.stock === 0 ? "Out of stock" : currentLanguage==="mr"?`${formatNumber(product.stock)} शिल्लक`:`${formatNumber(product.stock)} left`}</span></div>`).join("") : `<div class="empty-mini">All products are well stocked ✨</div>`}</div></div></article>
+      <article class="panel"><div class="panel-header"><div><h2>Stock alerts</h2><p>Products running low or out</p></div><button class="button ghost small" data-page="stock">View all →</button></div><div class="panel-body"><div class="stock-list">${lowStock.length ? lowStock.map(product => `<div class="stock-row"><span class="product-thumb">${productIcon(product.category)}</span><span class="stock-product"><strong>${esc(product.name)}</strong><small>${esc(product.category || "Uncategorised")}</small></span><span class="stock-count ${product.stock === 0 ? "out" : ""}">${product.stock === 0 ? "Out of stock" : currentLanguage==="mr"?`${formatNumber(product.stock)} शिल्लक`:`${formatNumber(product.stock)} left`}</span></div>`).join("") : `<div class="empty-mini">All products are well stocked</div>`}</div></div></article>
     </section>
     <section class="panel table-panel"><div class="panel-header"><div><h2>Recent bills</h2><p>Your latest transactions</p></div><button class="button ghost small" data-page="reports">View reports →</button></div>
       ${bills.length ? `<div class="table-wrap"><table><thead><tr><th>BILL NO.</th><th>CUSTOMER</th><th>DATE &amp; TIME</th><th>PAYMENT</th><th>AMOUNT</th></tr></thead><tbody>${bills.map(bill => `<tr><td><strong>${esc(bill.id)}</strong></td><td>${esc(customerName(bill.customerId))}</td><td>${dateTimeString(bill.createdAt,bill.date)}</td><td>${paymentPill(bill)}</td><td><strong>${money(bill.total)}</strong></td></tr>`).join("")}</tbody></table></div>` : emptyState("▤", "No sales yet today", "Create your first bill and your sales will show up here.", `<button class="button primary" data-action="go-billing">Create a bill</button>`)}

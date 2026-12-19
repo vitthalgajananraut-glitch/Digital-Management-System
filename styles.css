@@ -396,3 +396,56 @@ textarea.form-control { min-height: 72px; resize: vertical; }
     margin-top: 16px;
     font-size: 13px;
 }
+
+/* Email + Google login additions */
+.auth-card .auth-links {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.auth-card .link-btn {
+    padding: 4px 0;
+    background: none;
+    color: #18764d;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.auth-card .link-btn:hover {
+    text-decoration: underline;
+}
+
+.auth-card .auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0 16px;
+    color: #829087;
+    font-size: 12px;
+}
+
+.auth-card .auth-divider::before,
+.auth-card .auth-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e9ede8;
+}
+
+.auth-card .google-btn {
+    width: 100%;
+    background: #fff;
+    color: #1f2a24;
+    border: 1px solid #d5dbd4;
+}
+
+.auth-card .google-btn:hover {
+    background: #f6f7f4;
+}
+
+.auth-card button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}

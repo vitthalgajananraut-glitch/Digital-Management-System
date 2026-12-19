@@ -1,24 +1,28 @@
 import { auth, db } from "./firebase.js";
 import { doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-firestore.js";
 import {
-    RecaptchaVerifier,
-    signInWithPhoneNumber,
+    GoogleAuthProvider,
+    signInWithPopup,
+    signInWithEmailAndPassword,
+    createUserWithEmailAndPassword,
+    sendPasswordResetEmail,
     onAuthStateChanged,
     signOut
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 const authScreen = document.getElementById("auth-screen");
 const appShell = document.querySelector(".app-shell");
-const phoneForm = document.getElementById("phone-form");
-const otpForm = document.getElementById("otp-form");
-const phoneInput = document.getElementById("login-phone");
-const otpInput = document.getElementById("login-otp");
+const emailForm = document.getElementById("email-form");
+const emailInput = document.getElementById("login-email");
+const passwordInput = document.getElementById("login-password");
 const authMessage = document.getElementById("auth-message");
-const sendOtpButton = document.getElementById("send-otp-btn");
-const verifyOtpButton = document.getElementById("verify-otp-btn");
+const authSubtitle = document.getElementById("auth-subtitle");
+const submitButton = document.getElementById("email-submit-btn");
+const toggleButton = document.getElementById("toggle-mode-btn");
+const forgotButton = document.getElementById("forgot-btn");
+const googleButton = document.getElementById("google-login-btn");
 
-let confirmationResult = null;
-let recaptchaVerifier = null;
+let isSignUp = false;
 
 appShell.hidden = true;
 authScreen.hidden = false;
@@ -50,95 +54,88 @@ onAuthStateChanged(auth, async (user) => {
 
 window.kiranaLogout = () => signOut(auth);
 
-function createRecaptcha() {
-    if (recaptchaVerifier) {
-        recaptchaVerifier.clear();
-        recaptchaVerifier = null;
-    }
-    recaptchaVerifier = new RecaptchaVerifier(auth, "recaptcha-container", { size: "normal" });
-    return recaptchaVerifier;
-}
-
-phoneForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const phoneNumber = phoneInput.value.replace(/\s+/g, "");
-
-    if (!/^\+[1-9]\d{7,14}$/.test(phoneNumber)) {
-        authMessage.textContent = "Enter a valid number with country code, e.g. +919876543210.";
-        return;
-    }
-
-    sendOtpButton.disabled = true;
-    sendOtpButton.textContent = "Sending...";
-
-    try {
-        authMessage.textContent = "Please complete the reCAPTCHA.";
-        const verifier = createRecaptcha();
-        confirmationResult = await signInWithPhoneNumber(auth, phoneNumber, verifier);
-
-        phoneForm.hidden = true;
-        otpForm.hidden = false;
-        otpInput.value = "";
-        otpInput.focus();
-        authMessage.textContent = "OTP sent. Please check your phone.";
-    } catch (error) {
-        console.error("OTP Error:", error);
-        authMessage.textContent =
-            error.code === "auth/invalid-phone-number" ? "Invalid phone number."
-            : error.code === "auth/too-many-requests" ? "Too many attempts. Try again later."
-            : error.code === "auth/unauthorized-domain" ? "This website address is not authorized in Firebase."
-            : "Unable to send OTP. Please try again.";
-        if (recaptchaVerifier) {
-            recaptchaVerifier.clear();
-            recaptchaVerifier = null;
-        }
-    } finally {
-        sendOtpButton.disabled = false;
-        sendOtpButton.textContent = "Send OTP";
-    }
-});
-
-otpForm.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    const otp = otpInput.value.trim();
-
-    if (!/^\d{6}$/.test(otp)) {
-        authMessage.textContent = "Enter a valid 6-digit OTP.";
-        return;
-    }
-    if (!confirmationResult) {
-        authMessage.textContent = "Please request an OTP first.";
-        return;
-    }
-
-    verifyOtpButton.disabled = true;
-    verifyOtpButton.textContent = "Verifying...";
-
-    try {
-        await confirmationResult.confirm(otp);
-        authMessage.textContent = "Login successful!";
-    } catch (error) {
-        console.error("Verification Error:", error);
-        authMessage.textContent =
-            error.code === "auth/invalid-verification-code" ? "Incorrect OTP. Please try again."
-            : error.code === "auth/code-expired" ? "OTP expired. Please request a new one."
-            : "Verification failed. Please try again.";
-    } finally {
-        verifyOtpButton.disabled = false;
-        verifyOtpButton.textContent = "Verify OTP";
-    }
-});
-
-function resetOtpForm() {
-    confirmationResult = null;
-    otpForm.hidden = true;
-    phoneForm.hidden = false;
-    otpInput.value = "";
-    authMessage.textContent = "Enter your phone number again.";
-    if (recaptchaVerifier) {
-        recaptchaVerifier.clear();
-        recaptchaVerifier = null;
+function friendlyError(error) {
+    switch (error.code) {
+        case "auth/invalid-email": return "Enter a valid email address.";
+        case "auth/missing-password": return "Enter your password.";
+        case "auth/weak-password": return "Password must be at least 6 characters.";
+        case "auth/email-already-in-use": return "This email already has an account. Try signing in.";
+        case "auth/invalid-credential":
+        case "auth/wrong-password":
+        case "auth/user-not-found": return "Incorrect email or password.";
+        case "auth/too-many-requests": return "Too many attempts. Please try again later.";
+        case "auth/network-request-failed": return "Network problem. Check your internet and try again.";
+        case "auth/unauthorized-domain": return "This website address is not authorized in Firebase.";
+        case "auth/operation-not-allowed": return "This sign-in method is not turned on in Firebase yet.";
+        case "auth/popup-blocked": return "Your browser blocked the sign-in window. Allow pop-ups for this site and try again.";
+        case "auth/popup-closed-by-user":
+        case "auth/cancelled-popup-request": return "Sign-in was cancelled. Please try again.";
+        default: return "Something went wrong. Please try again.";
     }
 }
 
-document.getElementById("change-number-btn")?.addEventListener("click", resetOtpForm);
+function setMode(signUp) {
+    isSignUp = signUp;
+    submitButton.textContent = signUp ? "Create account" : "Sign in";
+    toggleButton.textContent = signUp ? "Already have an account? Sign in" : "New here? Create account";
+    authSubtitle.textContent = signUp ? "Create your account to get started." : "Sign in to manage your store.";
+    passwordInput.autocomplete = signUp ? "new-password" : "current-password";
+    forgotButton.hidden = signUp;
+    authMessage.textContent = "";
+}
+
+emailForm.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+
+    if (!email) { authMessage.textContent = "Enter your email address."; return; }
+    if (!password) { authMessage.textContent = "Enter your password."; return; }
+    if (isSignUp && password.length < 6) { authMessage.textContent = "Password must be at least 6 characters."; return; }
+
+    submitButton.disabled = true;
+    const label = submitButton.textContent;
+    submitButton.textContent = isSignUp ? "Creating..." : "Signing in...";
+    authMessage.textContent = "";
+
+    try {
+        if (isSignUp) await createUserWithEmailAndPassword(auth, email, password);
+        else await signInWithEmailAndPassword(auth, email, password);
+    } catch (error) {
+        console.error("Email auth error:", error);
+        authMessage.textContent = friendlyError(error);
+    } finally {
+        submitButton.disabled = false;
+        submitButton.textContent = label;
+    }
+});
+
+toggleButton.addEventListener("click", () => setMode(!isSignUp));
+
+forgotButton.addEventListener("click", async () => {
+    const email = emailInput.value.trim();
+    if (!email) { authMessage.textContent = "Type your email above first, then click Forgot password."; return; }
+    try {
+        await sendPasswordResetEmail(auth, email);
+        authMessage.textContent = "If an account exists for this email, a reset link has been sent. Check your inbox and spam.";
+    } catch (error) {
+        console.error("Reset error:", error);
+        authMessage.textContent = friendlyError(error);
+    }
+});
+
+googleButton.addEventListener("click", async () => {
+    googleButton.disabled = true;
+    const label = googleButton.textContent;
+    googleButton.textContent = "Signing in...";
+    authMessage.textContent = "";
+    try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+    } catch (error) {
+        console.error("Google sign-in error:", error);
+        authMessage.textContent = friendlyError(error);
+    } finally {
+        googleButton.disabled = false;
+        googleButton.textContent = label;
+    }
+});

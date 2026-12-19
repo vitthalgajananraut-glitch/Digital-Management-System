@@ -406,8 +406,16 @@ window.kiranaStart = function (cloudData) {
   billCart = [];
   currentBillCustomer = "";
   billDiscount = 0;
+
   updateStoreIdentity();
   renderPage();
+
+  // Ask for shop and owner details if they are not saved
+  if (!state.store.name.trim() || !state.store.owner.trim()) {
+    setTimeout(() => {
+      promptStoreSetup();
+    }, 300);
+  }
 };
 
 let saveTimer;
@@ -518,6 +526,40 @@ function updateStoreIdentity() {
   document.getElementById("owner-name").textContent = owner || "Owner name not set";
   document.getElementById("owner-avatar").textContent = storeInitials(owner);
   document.getElementById("top-avatar").textContent = storeInitials(owner || name);
+}
+function promptStoreSetup() {
+  openModal(
+    "Welcome! Set up your store",
+    `<div class="form-grid">
+      ${field("Shop name", "storeName", {
+        required: true,
+        span: true,
+        placeholder: "Enter your shop name"
+      })}
+      ${field("Owner name", "ownerName", {
+        required: true,
+        span: true,
+        placeholder: "Enter owner's name"
+      })}
+    </div>`,
+    data => {
+      const name = String(data.get("storeName") || "").trim();
+      const owner = String(data.get("ownerName") || "").trim();
+
+      if (!name) return "Please enter your shop name.";
+      if (!owner) return "Please enter the owner's name.";
+
+      state.store = { ...state.store, name, owner };
+
+      saveState();
+      updateStoreIdentity();
+      renderPage();
+      toast("Store details saved.");
+
+      return null;
+    },
+    "Save and continue"
+  );
 }
 function editStoreDetails() {
   openModal("Store details", `<div class="form-grid">${field("Store name","storeName",{value:state.store.name,span:true,placeholder:"Enter your store name"})}${field("Owner name (optional)","ownerName",{value:state.store.owner,span:true,placeholder:"Enter the owner's name"})}</div>`, data => {

@@ -409,13 +409,6 @@ window.kiranaStart = function (cloudData) {
 
   updateStoreIdentity();
   renderPage();
-
-  // Ask for shop and owner details if they are not saved
-  if (!state.store.name.trim() || !state.store.owner.trim()) {
-    setTimeout(() => {
-      promptStoreSetup();
-    }, 300);
-  }
 };
 
 let saveTimer;

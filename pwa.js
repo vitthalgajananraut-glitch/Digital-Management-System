@@ -3,6 +3,14 @@ const installMessage = document.getElementById("install-message");
 let installPrompt;
 let messageTimer;
 
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./service-worker.js").catch(error => {
+      console.error("Could not register the app service worker:", error);
+    });
+  });
+}
+
 function showInstallMessage(message) {
   installMessage.textContent = message;
   installMessage.hidden = false;
@@ -29,8 +37,8 @@ installButtons.forEach(button => {
     if (!installPrompt) {
       const isAppleMobile = /iphone|ipad|ipod/i.test(navigator.userAgent);
       showInstallMessage(isAppleMobile
-        ? "To install Digital Management System, tap Share in Safari, then choose Add to Home Screen."
-        : "To install Digital Management System, open your browser menu and choose Install app or Add to Home screen.");
+        ? "To install Digital Management System as an app, tap Share in Safari, then choose Add to Home Screen."
+        : "Open this website in Chrome or Edge, then choose Install Digital Management System from the browser menu. Do not choose Create shortcut.");
       return;
     }
 

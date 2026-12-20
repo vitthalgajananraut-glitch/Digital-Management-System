@@ -11,7 +11,9 @@ import {
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 
 const authScreen = document.getElementById("auth-screen");
+const publicHome = document.getElementById("public-home");
 const appShell = document.querySelector(".app-shell");
+const backToHomeButton = document.getElementById("back-to-home");
 const emailForm = document.getElementById("email-form");
 const emailInput = document.getElementById("login-email");
 const passwordInput = document.getElementById("login-password");
@@ -25,7 +27,20 @@ const googleButton = document.getElementById("google-login-btn");
 let isSignUp = false;
 
 appShell.hidden = true;
-authScreen.hidden = false;
+authScreen.hidden = true;
+publicHome.hidden = false;
+
+document.querySelectorAll("[data-show-auth]").forEach(button => {
+    button.addEventListener("click", () => {
+        publicHome.hidden = true;
+        authScreen.hidden = false;
+        document.getElementById("login-email").focus();
+    });
+});
+backToHomeButton.addEventListener("click", () => {
+    authScreen.hidden = true;
+    publicHome.hidden = false;
+});
 
 onAuthStateChanged(auth, async (user) => {
     if (user) {
@@ -37,6 +52,7 @@ onAuthStateChanged(auth, async (user) => {
             };
             window.kiranaStart(snap.exists() ? snap.data() : null);
             authScreen.hidden = true;
+            publicHome.hidden = true;
             appShell.hidden = false;
         } catch (error) {
             console.error("Could not load data:", error);
@@ -48,7 +64,8 @@ onAuthStateChanged(auth, async (user) => {
         window.kiranaStart(null);
         try { localStorage.removeItem("kirana-store-v1"); } catch (e) {}
         appShell.hidden = true;
-        authScreen.hidden = false;
+        authScreen.hidden = true;
+        publicHome.hidden = false;
     }
 });
 

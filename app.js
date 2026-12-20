@@ -67,6 +67,11 @@ const marathi = {
   "Cash": "रोख",
   "Online": "ऑनलाइन",
   "Udhar": "उधारी",
+  "Customer for udhar": "उधारीसाठी ग्राहक",
+  "Select a customer": "ग्राहक निवडा",
+  "＋ Add new customer": "＋ नवीन ग्राहक जोडा",
+  "Customer name": "ग्राहकाचे नाव",
+  "New customer": "नवीन ग्राहक",
   "Payment type not recorded": "पेमेंटचा प्रकार नोंदवलेला नाही",
   "No sales yet today": "आज अजून विक्री नाही",
   "Create your first bill and your sales will show up here.": "पहिले बिल तयार करा; विक्रीची नोंद येथे दिसेल.",
@@ -431,6 +436,11 @@ function dayString(date = new Date()) {
   const month = String(date.getMonth() + 1).padStart(2, "0");
   const day = String(date.getDate()).padStart(2, "0");
   return `${year}-${month}-${day}`;
+}
+function nextBillId(date = isoToday) {
+  const [, month, day] = date.split("-");
+  const sequence = state.bills.filter(bill => bill.date === date).length + 1;
+  return `${month}${day}t-${String(sequence).padStart(2, "0")}`;
 }
 function shortDate(value) {
   if (!value) return "—";
@@ -849,26 +859,27 @@ function checkout() {
   const savedPhone=String(customer?.phone||"").trim();
   const hasValidPhone=/^[+()\d\s-]{7,18}$/.test(savedPhone);
   openModal("Complete sale",`<div class="detail-kpis"><div class="detail-kpi"><small>Customer</small><strong id="checkout-customer-name">${esc(customer?.name||"Walk-in customer")}</strong></div><div class="detail-kpi"><small>Total payable</small><strong>${money(total)}</strong></div></div>
-    ${!customer&&state.customers.length?`<div class="field"><label for="checkout-customer">Customer for udhar</label><select class="form-control" id="checkout-customer" name="customerId"><option value="">Select a saved customer</option>${state.customers.map(item=>`<option value="${esc(item.id)}">${esc(item.name)}</option>`).join("")}</select></div>`:""}
-    ${!customer&&!state.customers.length?`<div class="field" id="credit-customer-field" hidden><label for="credit-customer-name">Customer name <span class="text-red">*</span></label><input class="form-control" id="credit-customer-name" name="creditCustomerName" type="text" /></div>`:""}
+    ${state.customers.length?`<div class="field" id="credit-customer-field" hidden><label for="checkout-customer">Customer for udhar</label><select class="form-control" id="checkout-customer" name="customerId"><option value="">Select a customer</option>${state.customers.map(item=>`<option value="${esc(item.id)}" ${item.id===customer?.id?"selected":""}>${esc(item.name)}</option>`).join("")}<option value="__new__">＋ Add new customer</option></select></div>`:""}
+    <div class="field" id="credit-new-customer-field" hidden><label for="credit-customer-name">Customer name <span class="text-red">*</span></label><input class="form-control" id="credit-customer-name" name="creditCustomerName" type="text" /></div>
     <div class="field"><label for="checkout-payment">Payment method</label><select class="form-control" id="checkout-payment" name="payment"><option value="cash">Cash</option><option value="online">Online</option><option value="udhar">Udhar</option></select></div>
     <div class="notice" id="credit-details" hidden><div class="detail-kpis" style="margin:0"><div class="detail-kpi"><small>Current credit</small><strong id="credit-current"></strong></div><div class="detail-kpi"><small>This bill</small><strong>${money(total)}</strong></div><div class="detail-kpi"><small>Credit after this bill</small><strong id="credit-after"></strong></div></div></div>
     <div class="notice" id="credit-phone-summary" hidden><span>Customer mobile</span>: <strong id="credit-phone-number"></strong></div>
     <div class="field" id="credit-phone-field" hidden><label for="credit-phone">Mobile number <span class="text-red">*</span></label><input class="form-control" id="credit-phone" name="creditPhone" type="tel" inputmode="tel" value="${esc(hasValidPhone?"":savedPhone)}" placeholder="10-digit mobile number" /></div>`,data=>{
     const paymentMethod=String(data.get("payment")||"cash");
     const credit=paymentMethod==="udhar";
-    const checkoutCustomer=customer||state.customers.find(item=>item.id===data.get("customerId"));
-    const customerName=String(data.get("creditCustomerName")||"").trim();
-    if(credit&&!checkoutCustomer&&state.customers.length)return "Choose a customer before recording udhar.";
-    if(credit&&!checkoutCustomer&&!customerName)return "Enter the customer's name to record udhar.";
+    const selectedCustomerId=String(data.get("customerId")||"");
+    const newCustomer=credit&&(selectedCustomerId==="__new__"||!state.customers.length);
+    const checkoutCustomer=selectedCustomerId&&selectedCustomerId!=="__new__"?state.customers.find(item=>item.id===selectedCustomerId):(!customerSelect?customer:null);
+    const newCustomerName=String(data.get("creditCustomerName")||"").trim();
+    if(credit&&!checkoutCustomer&&!newCustomer)return "Choose a customer before recording udhar.";
+    if(newCustomer&&!newCustomerName)return "Enter the customer's name to record udhar.";
     const creditPhone=String(data.get("creditPhone")||checkoutCustomer?.phone||"").trim();
     if(credit&&!/^[+()\d\s-]{7,18}$/.test(creditPhone))return "A valid mobile number is required to record an udhar bill.";
-    const bill={id:`K-${Date.now().toString().slice(-7)}`,customerId:checkoutCustomer?.id||"",items:billCart.map(line=>({...line})),subtotal,discount,total,date:isoToday,createdAt:new Date().toISOString(),credit,paymentMethod};
+    const bill={id:nextBillId(),customerId:checkoutCustomer?.id||"",items:billCart.map(line=>({...line})),subtotal,discount,total,date:isoToday,createdAt:new Date().toISOString(),credit,paymentMethod};
     for(const item of bill.items){const product=state.products.find(entry=>entry.id===item.productId);if(!product||product.stock<item.qty){toast(`${item.name} no longer has enough stock.`);return "Stock changed. Please review the bill and try again.";}}
     if(credit){
-      if(!checkoutCustomer){customer={id:crypto.randomUUID(),name:customerName,phone:creditPhone,balance:0,payments:[],createdAt:new Date().toISOString()};state.customers.push(customer);bill.customerId=customer.id;}
-      customer=checkoutCustomer||customer;
-      customer.phone=creditPhone;customer.balance=(Number(customer.balance)||0)+total;
+      if(newCustomer){const createdCustomer={id:crypto.randomUUID(),name:newCustomerName,phone:creditPhone,balance:0,payments:[],createdAt:new Date().toISOString()};state.customers.push(createdCustomer);bill.customerId=createdCustomer.id;createdCustomer.balance+=total;}
+      else {checkoutCustomer.phone=creditPhone;checkoutCustomer.balance=(Number(checkoutCustomer.balance)||0)+total;}
     }
     for(const item of bill.items){const product=state.products.find(entry=>entry.id===item.productId);product.stock-=item.qty;state.stockHistory.push({id:crypto.randomUUID(),productId:product.id,type:"sale",quantity:item.qty,note:`Bill ${bill.id}`,date:isoToday,createdAt:bill.createdAt});}
     state.bills.push(bill);saveState();billCart=[];currentBillCustomer="";billDiscount=0;renderPage();toast(`Bill ${bill.id} completed.`);
@@ -880,6 +891,7 @@ function checkout() {
     const customerSelect=document.getElementById("checkout-customer");
     const customerNameInput=document.getElementById("credit-customer-name");
     const customerField=document.getElementById("credit-customer-field");
+    const newCustomerField=document.getElementById("credit-new-customer-field");
     const creditDetails=document.getElementById("credit-details");
     const phoneSummary=document.getElementById("credit-phone-summary");
     const phoneField=document.getElementById("credit-phone-field");
@@ -887,22 +899,28 @@ function checkout() {
     const phoneNumber=document.getElementById("credit-phone-number");
     const updateCreditDetails=()=>{
       const isCredit=paymentSelect.value==="udhar";
-      if(customerSelect)customer=state.customers.find(item=>item.id===customerSelect.value);
-      document.getElementById("checkout-customer-name").textContent=customer?.name||customerNameInput?.value||"Walk-in customer";
-      const currentCredit=Number(customer?.balance)||0;
-      const customerPhone=String(customer?.phone||"").trim();
+      const selectedNewCustomer=!customerSelect||customerSelect.value==="__new__";
+      const selectedCustomer=customerSelect?state.customers.find(item=>item.id===customerSelect.value):null;
+      document.getElementById("checkout-customer-name").textContent=selectedNewCustomer?(customerNameInput?.value||"New customer"):(selectedCustomer?.name||"Walk-in customer");
+      const currentCredit=Number(selectedCustomer?.balance)||0;
+      const customerPhone=String(selectedCustomer?.phone||"").trim();
       const hasPhone=/^[+()\d\s-]{7,18}$/.test(customerPhone);
       if(customerField)customerField.hidden=!isCredit;
+      newCustomerField.hidden=!isCredit||!selectedNewCustomer;
       creditDetails.hidden=!isCredit;
       document.getElementById("credit-current").textContent=money(currentCredit);
       document.getElementById("credit-after").textContent=money(currentCredit+total);
-      phoneSummary.hidden=!isCredit||!hasPhone;
       phoneNumber.textContent=customerPhone;
-      phoneField.hidden=!isCredit||hasPhone;
-      phoneInput.required=isCredit&&!hasPhone;
+      phoneSummary.hidden=!isCredit||selectedNewCustomer||!hasPhone;
+      phoneField.hidden=!isCredit||(!selectedNewCustomer&&hasPhone);
+      phoneInput.required=isCredit&&(selectedNewCustomer||!hasPhone);
     };
     paymentSelect.addEventListener("change",updateCreditDetails);
-    customerSelect?.addEventListener("change",updateCreditDetails);
+    customerSelect?.addEventListener("change",()=>{
+      const selectedCustomer=state.customers.find(item=>item.id===customerSelect.value);
+      phoneInput.value=selectedCustomer?.phone||"";
+      updateCreditDetails();
+    });
     customerNameInput?.addEventListener("input",updateCreditDetails);
     updateCreditDetails();
   }

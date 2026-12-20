@@ -4,7 +4,23 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f6f7f4" />
-    <title>Kirana — Store management</title>
+    <title>Digital Management System</title>
+    <link rel="icon" type="image/svg+xml" href="dms-logo.svg" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <meta name="description" content="Manage sales, billing, inventory, customers, and udhar in one place." />
+    <link rel="canonical" href="https://kirana-store-pi-amber.vercel.app/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Digital Management System" />
+    <meta property="og:description" content="Manage sales, billing, inventory, customers, and udhar in one place." />
+    <meta property="og:url" content="https://kirana-store-pi-amber.vercel.app/" />
+    <meta property="og:image" content="https://kirana-store-pi-amber.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Digital Management System for sales, billing, inventory, and customer credit" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Digital Management System" />
+    <meta name="twitter:description" content="Manage sales, billing, inventory, customers, and udhar in one place." />
+    <meta name="twitter:image" content="https://kirana-store-pi-amber.vercel.app/og-image.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -12,11 +28,74 @@
   </head>
   <body>
 
+<main id="public-home" class="public-home">
+  <header class="site-header">
+    <a class="site-brand" href="#home" aria-label="Digital Management System home">
+      <img src="dms-logo.svg" alt="" />
+      <span><strong>Digital Management System</strong><small>Store management workspace</small></span>
+    </a>
+    <nav class="site-nav" aria-label="Product pages">
+      <a href="#overview">Overview</a>
+      <a href="#billing">Billing</a>
+      <a href="#products">Products</a>
+      <a href="#stock">Stock</a>
+      <a href="#customers">Customers</a>
+      <a href="#reports">Reports</a>
+    </nav>
+    <div class="site-actions">
+      <button class="button primary install-button" data-install-app type="button">Install app</button>
+      <button class="button" data-show-auth type="button">Sign in</button>
+    </div>
+  </header>
+  <section class="landing-hero" id="home">
+    <div class="hero-copy">
+      <span class="hero-eyebrow">A simpler way to manage your store</span>
+      <h1>Everything your store needs, in one place.</h1>
+      <p>Manage sales, billing, products, stock, customers, and reports with Digital Management System — built for the everyday work of a local business.</p>
+      <div class="hero-actions">
+        <button class="button primary install-button" data-install-app type="button">Install app</button>
+        <button class="button" data-show-auth type="button">Sign in to your store</button>
+      </div>
+      <small class="hero-note">Install on your device for quick access. Your store data stays in your account.</small>
+    </div>
+    <div class="hero-preview" aria-label="Digital Management System dashboard preview">
+      <div class="preview-top"><span class="preview-dot"></span><span class="preview-dot"></span><span class="preview-dot"></span><strong>Store overview</strong></div>
+      <div class="preview-metrics"><div><small>Today's sales</small><strong>₹12,450</strong></div><div><small>Products</small><strong>248</strong></div></div>
+      <div class="preview-chart"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <div class="preview-row"><b>Recent bills</b><span>View all</span></div>
+      <div class="preview-line"><span>Bill K-1042</span><strong>Paid</strong><span>₹850</span></div>
+      <div class="preview-line"><span>Bill K-1041</span><strong class="preview-credit">Udhar</strong><span>₹1,200</span></div>
+    </div>
+  </section>
+  <section class="landing-features" aria-labelledby="features-title">
+    <div class="section-heading">
+      <span class="hero-eyebrow">Explore the system</span>
+      <h2 id="features-title">Every part of your store, covered</h2>
+      <p>Explore the pages and tools available in your Digital Management System workspace.</p>
+    </div>
+    <div class="feature-grid">
+      <article class="feature-card" id="overview"><span class="feature-icon">⌂</span><h3>Overview</h3><p>See today's sales, profit, pending customer balances, and recent bills at a glance.</p></article>
+      <article class="feature-card" id="billing"><span class="feature-icon">▤</span><h3>Billing</h3><p>Create customer bills, add discounts, and record cash, online, or udhar payments.</p></article>
+      <article class="feature-card" id="products"><span class="feature-icon">▦</span><h3>Products</h3><p>Maintain your product list, prices, categories, barcodes, and available quantities.</p></article>
+      <article class="feature-card" id="stock"><span class="feature-icon">↗</span><h3>Stock management</h3><p>Record stock receipts and review stock movements to keep inventory up to date.</p></article>
+      <article class="feature-card" id="customers"><span class="feature-icon">♙</span><h3>Customers &amp; udhar</h3><p>Keep customer history, outstanding balances, and received payments together.</p></article>
+      <article class="feature-card" id="reports"><span class="feature-icon">▥</span><h3>Sales reports</h3><p>Review sales, profit, expenses, and udhar summaries across useful date ranges.</p></article>
+    </div>
+  </section>
+  <section class="landing-cta">
+    <div><h2>Ready to get started?</h2><p>Install Digital Management System for quick access, or sign in to open your store.</p></div>
+    <div class="hero-actions"><button class="button primary install-button" data-install-app type="button">Install app</button><button class="button" data-show-auth type="button">Sign in</button></div>
+  </section>
+  <footer class="site-footer"><span>Digital Management System</span><a href="#home">Back to top ↑</a></footer>
+</main>
+<div id="install-message" class="install-message" role="status" aria-live="polite" hidden></div>
+
 <section id="auth-screen" class="auth-screen" hidden>
   <div class="auth-card">
-    <div class="brand-mark">k<span>.</span></div>
-    <h1>Welcome to Kirana</h1>
+    <img class="brand-mark" src="dms-logo.svg" alt="Digital Management System" />
+    <h1>Welcome to Digital Management System</h1>
     <p id="auth-subtitle">Sign in to manage your store.</p>
+    <button class="auth-back" id="back-to-home" type="button">← Back to website</button>
 
     <form id="email-form" novalidate>
       <label for="login-email">Email</label>
@@ -43,9 +122,9 @@
 
     <div class="app-shell" hidden>
       <aside class="sidebar" id="sidebar">
-        <a class="brand" href="#" aria-label="Kirana home">
-          <span class="brand-mark">k<span>.</span></span>
-          <span class="brand-copy"><strong>kirana</strong><small>STORE MANAGER</small></span>
+        <a class="brand" href="#" aria-label="Digital Management System home">
+          <img class="brand-mark" src="dms-logo.svg" alt="" />
+          <span class="brand-copy"><strong>Digital Management System</strong><small>STORE MANAGEMENT</small></span>
         </a>
         <button class="store-switch" id="store-settings" type="button" aria-label="Set up store details"><span class="store-avatar" id="store-avatar">+</span><span class="store-name"><strong id="store-name">Set up your store</strong><small id="store-subtitle">Store details not set</small></span><span class="switch-chevron">⌄</span></button>
         <div class="nav-label">WORKSPACE</div>
@@ -75,6 +154,7 @@
     <div id="modal-root"></div>
     <div id="toast-root" aria-live="polite"></div>
     <script src="app.js"></script>
+    <script src="pwa.js"></script>
     <script type="module" src="./auth.js"></script>
   </body>
 </html>

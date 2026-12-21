@@ -162,13 +162,20 @@
     <script src="pwa.js"></script>
     <script type="module" src="./auth.js"></script>
     <script>
-      const isApp =
-        window.matchMedia('(display-mode: standalone)').matches ||
-        document.referrer.startsWith('android-app://');
+      (function () {
+        const isApp =
+          matchMedia('(display-mode: standalone)').matches ||
+          document.referrer.startsWith('android-app://');
+        if (!isApp) return;
 
-      if (isApp) {
-        document.querySelectorAll('.download-btn').forEach(el => el.style.display = 'none');
-      }
+        window.addEventListener('load', function () {
+          document.querySelectorAll('.download-btn').forEach(el => el.style.display = 'none');
+
+          const signInButton = [...document.querySelectorAll('a, button')]
+            .find(button => /^sign in/i.test(button.textContent.trim()));
+          if (signInButton) signInButton.click();
+        });
+      })();
     </script>
   </body>
 </html>

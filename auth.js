@@ -13,6 +13,7 @@ import {
 const authScreen = document.getElementById("auth-screen");
 const publicHome = document.getElementById("public-home");
 const appShell = document.querySelector(".app-shell");
+const isInstalledApp = document.documentElement.dataset.installedApp === "true";
 const backToHomeButton = document.getElementById("back-to-home");
 const emailForm = document.getElementById("email-form");
 const emailInput = document.getElementById("login-email");
@@ -64,8 +65,8 @@ onAuthStateChanged(auth, async (user) => {
         window.kiranaStart(null);
         try { localStorage.removeItem("kirana-store-v1"); } catch (e) {}
         appShell.hidden = true;
-        authScreen.hidden = true;
-        publicHome.hidden = false;
+        authScreen.hidden = !isInstalledApp;
+        publicHome.hidden = isInstalledApp;
     }
 });
 

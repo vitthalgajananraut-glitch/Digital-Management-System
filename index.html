@@ -5,6 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#f6f7f4" />
     <title>Digital Management System</title>
+    <script>
+      (function () {
+        var isApp =
+          matchMedia('(display-mode: standalone)').matches ||
+          matchMedia('(display-mode: fullscreen)').matches ||
+          matchMedia('(display-mode: minimal-ui)').matches ||
+          document.referrer.startsWith('android-app://');
+        if (isApp) document.documentElement.dataset.installedApp = 'true';
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="dms-logo.svg" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="app-icon-192.png" />
@@ -161,23 +171,5 @@
     <script src="app.js"></script>
     <script src="pwa.js"></script>
     <script type="module" src="./auth.js"></script>
-    <script>
-      (function () {
-        const isApp =
-          matchMedia('(display-mode: standalone)').matches ||
-          matchMedia('(display-mode: fullscreen)').matches ||
-          matchMedia('(display-mode: minimal-ui)').matches ||
-          document.referrer.startsWith('android-app://') ||
-          localStorage.getItem('isApp') === '1';
-        if (!isApp) return;
-
-        localStorage.setItem('isApp', '1');
-        document.documentElement.dataset.installedApp = 'true';
-        document.querySelectorAll('.download-btn').forEach(el => el.style.display = 'none');
-        document.getElementById('public-home').hidden = true;
-        document.getElementById('auth-screen').hidden = false;
-        document.getElementById('login-email').focus();
-      })();
-    </script>
   </body>
 </html>

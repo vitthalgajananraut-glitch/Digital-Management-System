@@ -529,3 +529,8 @@ textarea.form-control { min-height: 72px; resize: vertical; }
   .landing-cta h2 { font-size: 21px; }
   .site-footer { padding-right: 18px; padding-left: 18px; }
 }
+
+html[data-installed-app="true"] #public-home,
+html[data-installed-app="true"] .download-btn {
+  display: none !important;
+}

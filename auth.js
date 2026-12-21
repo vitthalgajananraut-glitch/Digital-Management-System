@@ -29,7 +29,8 @@ let isSignUp = false;
 
 appShell.hidden = true;
 authScreen.hidden = true;
-publicHome.hidden = false;
+publicHome.hidden = isInstalledApp;
+if (isInstalledApp) backToHomeButton.hidden = true;
 
 document.querySelectorAll("[data-show-auth]").forEach(button => {
     button.addEventListener("click", () => {

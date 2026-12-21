@@ -165,16 +165,18 @@
       (function () {
         const isApp =
           matchMedia('(display-mode: standalone)').matches ||
-          document.referrer.startsWith('android-app://');
+          matchMedia('(display-mode: fullscreen)').matches ||
+          matchMedia('(display-mode: minimal-ui)').matches ||
+          document.referrer.startsWith('android-app://') ||
+          localStorage.getItem('isApp') === '1';
         if (!isApp) return;
 
-        window.addEventListener('load', function () {
-          document.querySelectorAll('.download-btn').forEach(el => el.style.display = 'none');
-
-          const signInButton = [...document.querySelectorAll('a, button')]
-            .find(button => /^sign in/i.test(button.textContent.trim()));
-          if (signInButton) signInButton.click();
-        });
+        localStorage.setItem('isApp', '1');
+        document.documentElement.dataset.installedApp = 'true';
+        document.querySelectorAll('.download-btn').forEach(el => el.style.display = 'none');
+        document.getElementById('public-home').hidden = true;
+        document.getElementById('auth-screen').hidden = false;
+        document.getElementById('login-email').focus();
       })();
     </script>
   </body>

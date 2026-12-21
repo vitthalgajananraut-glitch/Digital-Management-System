@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "app.vercel.kirana_store_pi_amber.twa",
+        "sha256_cert_fingerprints": ["D0:2B:BB:70:2B:39:F4:10:DF:68:93:E1:69:FF:3A:64:A9:D1:38:30:67:F8:8A:EC:45:94:08:B3:A9:18:6C:35"]
+      }
+    }]

@@ -48,7 +48,7 @@
       <a href="#reports">Reports</a>
     </nav>
     <div class="site-actions">
-      <a class="button primary install-button" href="https://github.com/vitthalgajananraut-glitch/Digital-Management-System/releases/latest/download/Digital.Management.System.apk">Download Android App</a>
+      <a class="button primary install-button download-btn" href="https://github.com/vitthalgajananraut-glitch/Digital-Management-System/releases/latest/download/Digital.Management.System.apk">Download Android App</a>
       <button class="button" data-show-auth type="button">Sign in</button>
     </div>
   </header>
@@ -58,7 +58,7 @@
       <h1>Everything your store needs, in one place.</h1>
       <p>Manage sales, billing, products, stock, customers, and reports with Digital Management System — built for the everyday work of a local business.</p>
       <div class="hero-actions">
-        <a class="button primary install-button" href="https://github.com/vitthalgajananraut-glitch/Digital-Management-System/releases/latest/download/Digital.Management.System.apk">Download Android App</a>
+        <a class="button primary install-button download-btn" href="https://github.com/vitthalgajananraut-glitch/Digital-Management-System/releases/latest/download/Digital.Management.System.apk">Download Android App</a>
         <button class="button" data-show-auth type="button">Sign in to your store</button>
       </div>
       <small class="hero-note">Download the Android app for quick access. Your store data stays in your account.</small>
@@ -89,7 +89,7 @@
   </section>
   <section class="landing-cta">
     <div><h2>Ready to get started?</h2><p>Download the Android app, then sign in to open your store.</p></div>
-    <div class="hero-actions"><a class="button primary install-button" href="https://github.com/vitthalgajananraut-glitch/Digital-Management-System/releases/latest/download/Digital.Management.System.apk">Download Android App</a><button class="button" data-show-auth type="button">Sign in</button></div>
+    <div class="hero-actions"><a class="button primary install-button download-btn" href="https://github.com/vitthalgajananraut-glitch/Digital-Management-System/releases/latest/download/Digital.Management.System.apk">Download Android App</a><button class="button" data-show-auth type="button">Sign in</button></div>
   </section>
   <footer class="site-footer"><span>Digital Management System</span><a href="#home">Back to top ↑</a></footer>
 </main>
@@ -161,5 +161,14 @@
     <script src="app.js"></script>
     <script src="pwa.js"></script>
     <script type="module" src="./auth.js"></script>
+    <script>
+      const isApp =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        document.referrer.startsWith('android-app://');
+
+      if (isApp) {
+        document.querySelectorAll('.download-btn').forEach(el => el.style.display = 'none');
+      }
+    </script>
   </body>
 </html>

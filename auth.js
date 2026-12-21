@@ -67,6 +67,7 @@ onAuthStateChanged(auth, async (user) => {
         appShell.hidden = true;
         authScreen.hidden = !isInstalledApp;
         publicHome.hidden = isInstalledApp;
+        if (isInstalledApp) backToHomeButton.hidden = true;
     }
 });
 

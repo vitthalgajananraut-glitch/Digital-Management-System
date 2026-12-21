@@ -1,4 +1,4 @@
-const CACHE_NAME = "digital-management-system-v1";
+const CACHE_NAME = "digital-management-system-v2";
 const APP_FILES = [
   "./",
   "./index.html",

@@ -26,6 +26,9 @@ const forgotButton = document.getElementById("forgot-btn");
 const googleButton = document.getElementById("google-login-btn");
 
 let isSignUp = false;
+const loader = document.getElementById("app-loader");
+const hideLoader = () => loader && loader.remove();
+setTimeout(hideLoader, 8000);
 
 appShell.hidden = true;
 authScreen.hidden = true;
@@ -56,7 +59,9 @@ onAuthStateChanged(auth, async (user) => {
             authScreen.hidden = true;
             publicHome.hidden = true;
             appShell.hidden = false;
+            hideLoader();
         } catch (error) {
+            hideLoader();
             console.error("Could not load data:", error);
             authMessage.textContent = "Could not load your data. Check internet and refresh.";
             await signOut(auth);
@@ -69,6 +74,7 @@ onAuthStateChanged(auth, async (user) => {
         authScreen.hidden = !isInstalledApp;
         publicHome.hidden = isInstalledApp;
         if (isInstalledApp) backToHomeButton.hidden = true;
+        hideLoader();
     }
 });
 

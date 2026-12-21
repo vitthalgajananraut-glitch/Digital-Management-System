@@ -1,4 +1,4 @@
-const CACHE_NAME = "digital-management-system-v3";
+const CACHE_NAME = "digital-management-system-v5";
 const APP_FILES = [
   "./",
   "./index.html",
@@ -31,26 +31,39 @@ self.addEventListener("activate", event => {
   );
 });
 
+// Only cache your own site, the Firebase library, and fonts
+function isCacheable(url) {
+  return url.origin === self.location.origin ||
+    url.hostname === "www.gstatic.com" ||
+    url.hostname === "fonts.gstatic.com" ||
+    url.hostname === "fonts.googleapis.com";
+}
+
+// Cache first (instant), refresh quietly in the background
 self.addEventListener("fetch", event => {
   const request = event.request;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) return;
+  const url = new URL(request.url);
+  if (request.method !== "GET" || !isCacheable(url)) return;
 
   event.respondWith((async () => {
-    try {
-      const response = await fetch(request);
-      if (response.ok) {
-        const cache = await caches.open(CACHE_NAME);
-        await cache.put(request, response.clone());
-      }
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(request);
+
+    const network = fetch(request).then(response => {
+      if (response.ok) cache.put(request, response.clone());
       return response;
-    } catch (error) {
-      const cachedResponse = await caches.match(request);
-      if (cachedResponse) return cachedResponse;
-      if (request.mode === "navigate") {
-        const appShell = await caches.match("./index.html");
-        if (appShell) return appShell;
-      }
-      throw error;
+    }).catch(() => null);
+
+    if (cached) {
+      event.waitUntil(network);
+      return cached;
     }
+    const response = await network;
+    if (response) return response;
+    if (request.mode === "navigate") {
+      const appShell = await cache.match("./index.html");
+      if (appShell) return appShell;
+    }
+    return Response.error();
   })());
 });
